@@ -2,8 +2,7 @@ name: Supabase Keep-Alive
 
 on:
   schedule:
-    # Se ejecuta cada 2 días a las 06:00 UTC.
-    # Supabase pausa los proyectos tras 7 días de inactividad; ejecutarlo cada 2 días da amplio margen de seguridad.
+    # Se ejecuta cada 2 días a las 06:00 UTC como respaldo adicional al cron diario de Vercel.
     - cron: '0 6 */2 * *'
   workflow_dispatch: # Permite ejecutarlo manualmente en cualquier momento desde GitHub
 
@@ -20,9 +19,9 @@ jobs:
           RESPONSE_FILE=$(mktemp)
           HTTP_STATUS=$(curl -sS -o "$RESPONSE_FILE" -w "%{http_code}" \
             -H "apikey: sb_publishable_KbNfP6qjHXdm-xQtHxJ48g_HHM-mMCJ" \
-            "https://abuwxwryefnqnfizvbuy.supabase.co/rest/v1/profiles?select=id&limit=1")
+            "https://abuwxwryefnqnfizvbuy.supabase.co/rest/v1/authorized_teachers?select=email&limit=1")
 
-          echo "Respuesta HTTP de Supabase (REST /profiles): $HTTP_STATUS"
+          echo "Respuesta HTTP de Supabase (REST /authorized_teachers): $HTTP_STATUS"
 
           if [ "$HTTP_STATUS" -ge 200 ] && [ "$HTTP_STATUS" -lt 300 ]; then
             echo "✅ Consulta ejecutada en PostgreSQL correctamente. Contador de inactividad reiniciado."
